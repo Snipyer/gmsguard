@@ -32,6 +32,28 @@ final class Guard {
         }
     }
 
+    /** True if pkg is in MILLET_NO_RESTRICT_APP, i.e. PowerKeeper treats it as "No restrictions". */
+    static boolean inNoRestrictList(Context c, String pkg) {
+        String v = Settings.System.getString(c.getContentResolver(), KEY);
+        if (v == null) return false;
+        for (String p : v.split(",")) if (p.trim().equals(pkg)) return true;
+        return false;
+    }
+
+    /** MIUI/HyperOS Autostart is app op 10008. Returns null if the op can't be read on this ROM. */
+    static Boolean autostartAllowed(Context c) {
+        try {
+            android.app.AppOpsManager ops = c.getSystemService(android.app.AppOpsManager.class);
+            java.lang.reflect.Method m = android.app.AppOpsManager.class.getMethod(
+                    "checkOpNoThrow", int.class, int.class, String.class);
+            int mode = (Integer) m.invoke(ops, 10008, android.os.Process.myUid(), c.getPackageName());
+            return mode == android.app.AppOpsManager.MODE_ALLOWED;
+        } catch (Throwable t) {
+            Log.w(TAG, "autostart check failed", t);
+            return null;
+        }
+    }
+
     static void schedule(Context c) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
         ComponentName cn = new ComponentName(c, GuardJob.class);
