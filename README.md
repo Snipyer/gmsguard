@@ -2,6 +2,12 @@
 
 # GMS Guard
 
+[![Latest release](https://img.shields.io/github/v/release/Snipyer/gmsguard)](https://github.com/Snipyer/gmsguard/releases)
+![Platform](https://img.shields.io/badge/platform-Android%20%7C%20HyperOS-blue)
+[![Downloads](https://img.shields.io/github/downloads/Snipyer/gmsguard/total)](https://github.com/Snipyer/gmsguard/releases)
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/S8J22B5N6K)
+
 A tiny Android app that stops Xiaomi HyperOS from freezing Google Play Services, so push notifications arrive while the phone is locked.
 
 ## The problem
