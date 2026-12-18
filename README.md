@@ -36,7 +36,9 @@ adb install --bypass-low-target-sdk-block -r gmsguard.apk
 
 `--bypass-low-target-sdk-block` is needed because Android 14+ refuses apps that target old SDK versions. `build.sh` creates `debug.keystore` on first run. Keep it: reinstalling with a different key means uninstalling first, which loses the permissions below.
 
-The version code is the git commit count + 1, so it rises with every commit. HyperOS's launcher caches app icons per version code; without a bump it keeps showing the old icon after an update.
+The version code is the git commit count + 1, so it rises with every commit.
+
+**Launcher icon on HyperOS:** HyperOS's launcher rejects an adaptive icon whose background layer is a `@color` resource and shows its grey grid default instead. The background is therefore a transparent shape drawable (`res/drawable/ic_launcher_background.xml`). The launcher also keeps a failed icon in its cache per launcher entry (component), even across version updates. If the icon ever gets stuck, renaming the `activity-alias` in the manifest forces a fresh load. Uninstalling also works but loses the app's permissions and settings.
 
 ## Setup on the phone
 

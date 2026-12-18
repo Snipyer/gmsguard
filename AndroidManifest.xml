@@ -9,7 +9,7 @@
         <activity android:name=".MainActivity" android:exported="true" />
         <!-- Launcher entry as an alias: a new component name makes launchers drop the icon they cached
              for the first, icon-less build. -->
-        <activity-alias android:name=".Home" android:targetActivity=".MainActivity"
+        <activity-alias android:name=".Launcher" android:targetActivity=".MainActivity"
             android:icon="@mipmap/ic_launcher" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
