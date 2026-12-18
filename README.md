@@ -12,7 +12,7 @@ A tiny Android app that stops Xiaomi HyperOS from freezing Google Play Services,
 
 ## The problem
 
-On a Xiaomi phone running HyperOS 3, notifications from Gmail, Telegram and other apps arrived only after unlocking. With the phone on the charger they arrived instantly.
+On a Xiaomi phone running HyperOS 4, notifications from Gmail, Telegram and other apps arrived only after unlocking. With the phone on the charger they arrived instantly.
 
 ## The cause
 
@@ -73,5 +73,5 @@ Releases are made by running the **Release** workflow from the Actions tab, with
 
 ## Limitations
 
-- Tested on one device (HyperOS 3, Android 16).
+- Tested on one device (HyperOS 4, Android 16).
 - If one of the settings above is turned off or a HyperOS update changes this behaviour, the fix stops working. You'll only see it when you open the app.
