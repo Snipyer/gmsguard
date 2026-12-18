@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transparent background layer. Must be a drawable: HyperOS's launcher fails the whole adaptive
+     icon (and shows its default grid icon) when the background is a @color resource. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#00000000" />
+</shape>

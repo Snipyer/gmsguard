@@ -6,12 +6,16 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application android:label="GMS Guard" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:resizeableActivity="true">
         <meta-data android:name="android.max_aspect" android:value="3.0" />
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name=".MainActivity" android:exported="true" />
+        <!-- Launcher entry as an alias: a new component name makes launchers drop the icon they cached
+             for the first, icon-less build. -->
+        <activity-alias android:name=".Home" android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
