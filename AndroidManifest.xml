@@ -4,7 +4,8 @@
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="22" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <application android:label="GMS Guard" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
+    <application android:label="GMS Guard" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:resizeableActivity="true">
+        <meta-data android:name="android.max_aspect" android:value="3.0" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
