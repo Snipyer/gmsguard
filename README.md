@@ -36,13 +36,36 @@ adb install --bypass-low-target-sdk-block -r gmsguard.apk
 
 `--bypass-low-target-sdk-block` is needed because Android 14+ refuses apps that target old SDK versions. `build.sh` creates `debug.keystore` on first run. Keep it: reinstalling with a different key means uninstalling first, which loses the permissions below.
 
+The version code is the git commit count + 1, so it rises with every commit. HyperOS's launcher caches app icons per version code; without a bump it keeps showing the old icon after an update.
+
 ## Setup on the phone
 
 1. Open GMS Guard once. On the HyperOS permission review screen, turn on **Modify system settings**.
 2. App info → **Battery saver → No restrictions**.
 3. App info → **Autostart → on**.
 
-## Check that it works
+The app's status screen shows which of these are still missing, with buttons that open the right settings page.
+
+## Status screen
+
+<img src="docs/status-screen.png" width="300" align="right" alt="GMS Guard status screen">
+
+Open GMS Guard to see whether the fix is working:
+
+- **Protected / Action needed:** the overall state at a glance.
+- **Setup checks:**
+  - **Modify system settings:** Android's write-settings permission.
+  - **Battery saver: No restrictions:** whether GMS Guard is in `MILLET_NO_RESTRICT_APP`. That list is exactly the No-restrictions apps.
+  - **Autostart:** MIUI app op 10008. It shows "?" if a ROM doesn't let the app read it.
+  - **Play Services protected:** whether `com.google.android.gms` is in the list right now.
+- **Last check / Last re-added:** when GMS Guard last ran and when it last had to put Play Services back. The background job records its runs too.
+- **Buttons:** open App info, the Modify system settings page, and HyperOS's Autostart list.
+
+The screen uses Material 3 styling with Material You colours on Android 12+, and follows light and dark mode. Opening it also runs a check.
+
+<br clear="right">
+
+## Check that it works from a computer
 
 ```bash
 adb shell settings get system MILLET_NO_RESTRICT_APP      # should end with com.google.android.gms
@@ -55,4 +78,5 @@ Find the Play Services uid with `adb shell pm list packages -U | grep "com.googl
 ## Limitations
 
 - Tested on one device (HyperOS 3.0, Android 16). Other HyperOS versions may use different keys or freezer behaviour.
-- If any of the three settings above is switched off, or a HyperOS update changes how PowerKeeper works, the fix silently stops working.
+- If any of the three settings above is switched off, or a HyperOS update changes how PowerKeeper works, the fix stops working. The status screen shows it, but only when you open the app; nothing notifies you.
+- The app targets SDK 22 on purpose (see above), so it declares `resizeableActivity` and `android.max_aspect`. Without them, Android letterboxes it as a legacy app.

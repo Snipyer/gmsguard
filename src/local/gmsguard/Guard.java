@@ -15,21 +15,42 @@ final class Guard {
     static final Uri URI = Settings.System.getUriFor(KEY);
     static final int JOB_TRIGGER = 1, JOB_PERIODIC = 2;
 
-    /** Returns a short status line. Adds GMS to the list if PowerKeeper dropped it. */
+    static final String PREFS = "guard", LAST_CHECK = "last_check", LAST_RESULT = "last_result",
+            LAST_READD = "last_readd";
+
+    /** Returns a short status line. Adds GMS to the list if PowerKeeper dropped it. Records when it ran. */
     static String apply(Context c) {
+        String r;
+        boolean readded = false;
         try {
             String v = Settings.System.getString(c.getContentResolver(), KEY);
             if (v == null) v = "";
-            for (String p : v.split(",")) if (p.trim().equals(GMS)) return "OK: already present";
-            String nv = v.trim().isEmpty() ? GMS : v.trim() + ", " + GMS;
-            boolean ok = Settings.System.putString(c.getContentResolver(), KEY, nv);
-            String r = (ok ? "RE-ADDED: " : "WRITE FAILED: ") + nv;
-            Log.i(TAG, r);
-            return r;
+            boolean present = false;
+            for (String p : v.split(",")) if (p.trim().equals(GMS)) present = true;
+            if (present) {
+                r = "Play Services already on the list";
+            } else {
+                String nv = v.trim().isEmpty() ? GMS : v.trim() + ", " + GMS;
+                boolean ok = Settings.System.putString(c.getContentResolver(), KEY, nv);
+                readded = ok;
+                r = ok ? "Play Services re-added" : "Write failed";
+                Log.i(TAG, (ok ? "RE-ADDED: " : "WRITE FAILED: ") + nv);
+            }
         } catch (Throwable t) {
             Log.e(TAG, "apply failed", t);
-            return "ERROR: " + t;
+            r = "Error: " + t.getClass().getSimpleName();
         }
+        long now = System.currentTimeMillis();
+        android.content.SharedPreferences.Editor e = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(LAST_CHECK, now).putString(LAST_RESULT, r);
+        if (readded) e.putLong(LAST_READD, now);
+        e.apply();
+        return r;
+    }
+
+    /** Time of the last re-add (by the background job or the app), or 0 if never. */
+    static long lastReadd(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(LAST_READD, 0);
     }
 
     /** True if pkg is in MILLET_NO_RESTRICT_APP, i.e. PowerKeeper treats it as "No restrictions". */

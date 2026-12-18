@@ -130,10 +130,18 @@ public class MainActivity extends Activity {
         heroIcon.setText(allOk ? "✓" : "!");
         heroIcon.setTextColor(allOk ? c.onPrimary : c.onError);
         heroIcon.setBackground(oval(allOk ? c.primary : c.error));
-        lastCheck.setText("Last check: " + r);
+        long readd = Guard.lastReadd(this);
+        lastCheck.setText("Last check: " + when(System.currentTimeMillis()) + " · " + r
+                + "\nLast re-added: " + (readd == 0 ? "never" : when(readd)));
     }
 
     private static boolean isTrue(Boolean b) { return b != null && b; }
+
+    private String when(long t) {
+        return android.text.format.DateUtils.formatDateTime(this, t,
+                android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_SHOW_TIME
+                        | android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY | android.text.format.DateUtils.FORMAT_ABBREV_ALL);
+    }
 
     /** MD3 list item: leading status icon, headline + supporting text. */
     private void item(Boolean ok, String headline, String supporting) {
