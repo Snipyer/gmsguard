@@ -20,14 +20,12 @@ GMS Guard watches that list and puts Play Services back within about a second wh
 
 ## Install
 
-Requires the Android SDK and a JDK.
+1. Download `gmsguard-<version>.apk` from the [Releases page](https://github.com/Snipyer/gmsguard/releases).
+2. Install it with adb (Android 14+ won't install it by tapping the file, because the app targets an old Android version on purpose):
 
-```bash
-./build.sh
-adb install --bypass-low-target-sdk-block -r gmsguard.apk
-```
-
-Keep the `debug.keystore` that `build.sh` creates: updates signed with a different key can't be installed over the app.
+   ```bash
+   adb install --bypass-low-target-sdk-block -r gmsguard-<version>.apk
+   ```
 
 ## Setup
 
@@ -40,6 +38,31 @@ Keep the `debug.keystore` that `build.sh` creates: updates signed with a differe
 The app's screen shows whether everything is set up and Play Services is protected, with buttons to fix anything that's missing.
 
 <br clear="right">
+
+## Build it
+
+1. Install a JDK (17 or newer) and the Android SDK with **build-tools 36.0.0** and **platform android-36**:
+
+   ```bash
+   sdkmanager "build-tools;36.0.0" "platforms;android-36"
+   ```
+
+2. Point `ANDROID_HOME` at the SDK and build:
+
+   ```bash
+   export ANDROID_HOME=~/Android/Sdk
+   ./build.sh
+   ```
+
+3. Install the result:
+
+   ```bash
+   adb install --bypass-low-target-sdk-block -r gmsguard.apk
+   ```
+
+The first build creates `debug.keystore` to sign the app. Keep it: an update signed with a different key can't be installed over the app.
+
+Releases are made by running the **Release** workflow from the Actions tab, with a version like `1.2.0` and optional release notes.
 
 ## Limitations
 

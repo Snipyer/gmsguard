@@ -1,0 +1,82 @@
+name: Release
+
+# Manual only: Actions → Release → Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.2.0 (creates tag v1.2.0)"
+        required: true
+        type: string
+      notes:
+        description: "Release notes (optional; leave empty to generate them from commits)"
+        required: false
+        type: string
+
+permissions:
+  contents: write # create the tag and the release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_NAME: ${{ inputs.version }}
+      TAG: v${{ inputs.version }}
+      NOTES: ${{ inputs.notes }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history: version code = commit count
+
+      - name: Check version
+        run: |
+          if ! [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like 1.2.3, got '$VERSION_NAME'"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            echo "::error::Tag $TAG already exists"
+            exit 1
+          fi
+          echo "VERSION_CODE=$(( $(git rev-list --count HEAD) + 1 ))" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "build-tools;36.0.0" "platforms;android-36" > /dev/null
+
+      - name: Set up signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            # A release signed with any other key can't be installed over the existing app.
+            echo "::error::Secret KEYSTORE_BASE64 is not set"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'gmsguard' }}
+        run: |
+          ./build.sh
+          mv gmsguard.apk "gmsguard-$VERSION_NAME.apk"
+
+      - name: Publish release
+        run: |
+          if [ -n "$NOTES" ]; then
+            notes_arg=(--notes "$NOTES")
+          else
+            notes_arg=(--generate-notes)
+          fi
+          gh release create "$TAG" "gmsguard-$VERSION_NAME.apk" \
+            --target "$GITHUB_SHA" --title "GMS Guard $VERSION_NAME" "${notes_arg[@]}"
