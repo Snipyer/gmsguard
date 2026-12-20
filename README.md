@@ -28,7 +28,7 @@ GMS Guard watches that list and puts Play Services back within about a second wh
 
 Download `gmsguard-<version>.apk` from the [Releases page](https://github.com/Snipyer/gmsguard/releases) on your phone and open it to install.
 
-If your phone refuses because the app targets an old Android version (it does on purpose), install it from a computer instead:
+If your phone refuses because the app targets an old Android version (it does on purpose), install it with adb from a PC or phone via [aShell You](https://ashellyou.com/#download) instead:
 
 ```bash
 adb install --bypass-low-target-sdk-block -r gmsguard-<version>.apk
